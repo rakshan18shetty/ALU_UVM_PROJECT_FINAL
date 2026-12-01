@@ -185,3 +185,277 @@ class scoreboard extends uvm_scoreboard;
 		end
 	endtask
 endclass
+
+
+
+// task ref_model(my_transaction inp);
+
+//     if (inp.rst) begin
+//         opa      = 0;
+//         opb      = 0;
+//         cin      = 0;
+//         cmd      = 0;
+//         mode     = 0;
+//         res      = 0;
+//         inter    = 0;
+//         cout     = 0;
+//         oflow    = 0;
+//         g        = 0;
+//         e        = 0;
+//         l        = 0;
+//         err      = 0;
+//         v        = 0;
+//         got_a    = 0;
+//         got_b    = 0;
+//         wait_cnt = 0;
+//     end
+
+//     inp.RES   = res;
+//     inp.COUT  = cout;
+//     inp.OFLOW = oflow;
+//     inp.G     = g;
+//     inp.E     = e;
+//     inp.L     = l;
+//     inp.ERR   = err;
+
+//     err = 0;
+//     c   = 0;
+
+//     if (!inp.rst && inp.CE) begin
+
+//         if (cmd != inp.CMD || mode != inp.MODE) begin
+//             got_a    = 0;
+//             got_b    = 0;
+//             wait_cnt = 0;
+//             v        = 0;
+
+//             if (inp.INP_VALID == 2'b00)
+//                 clear_flags();
+//         end
+
+//         cmd  = inp.CMD;
+//         mode = inp.MODE;
+
+//         case (inp.INP_VALID)
+
+//             2'b01: begin
+//                 opa   = inp.OPA;
+//                 got_a = 1;
+//             end
+
+//             2'b10: begin
+//                 opb   = inp.OPB;
+//                 got_b = 1;
+//             end
+
+//             2'b11: begin
+//                 opa   = inp.OPA;
+//                 opb   = inp.OPB;
+//                 got_a = 1;
+//                 got_b = 1;
+//             end
+
+//             default: begin
+//             end
+
+//         endcase
+
+//         if (got_a && got_b) begin
+//             v        = 1;
+//             got_a    = 0;
+//             got_b    = 0;
+//             wait_cnt = 0;
+//         end
+//         else if (got_a || got_b) begin
+//             v        = 0;
+//             wait_cnt = wait_cnt + 1;
+//         end
+
+//         if (wait_cnt == 17) begin
+//             clear_flags();
+
+//             err      = 1;
+//             opa      = 0;
+//             opb      = 0;
+//             cin      = 0;
+//             got_a    = 0;
+//             got_b    = 0;
+//             wait_cnt = 0;
+//             v        = 0;
+//         end
+
+//     end
+
+//     if (inp.CE && !inp.rst && v && !err) begin
+
+//         cin = inp.CIN;
+
+//         res   = 0;
+//         cout  = 0;
+//         oflow = 0;
+//         g     = 0;
+//         e     = 0;
+//         l     = 0;
+//         err   = 0;
+
+//         if (mode) begin
+
+//             case (cmd)
+
+//                 4'b0000: begin
+//                     res  = opa + opb;
+//                     cout = res[`DW];
+//                 end
+
+//                 4'b0001: begin
+//                     res   = opa - opb;
+//                     oflow = opb > opa;
+//                 end
+
+//                 4'b0010: begin
+//                     res  = opa + opb + cin;
+//                     cout = res[`DW];
+//                 end
+
+//                 4'b0011: begin
+//                     res   = opa - opb - cin;
+//                     oflow = ((opb > opa) || ((opa == opb) && (cin == 1)));
+//                 end
+
+//                 4'b0100:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (opa + 1));
+
+//                 4'b0101:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (opa - 1));
+
+//                 4'b0110:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (opb + 1));
+
+//                 4'b0111:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (opb - 1));
+
+//                 4'b1000: begin
+//                     g = (opa > opb);
+//                     e = (opa == opb);
+//                     l = (opa < opb);
+//                 end
+
+//                 4'b1001: begin
+//                     res   = inter;
+//                     inter = (opa + 1) * (opb + 1);
+//                 end
+
+//                 4'b1010: begin
+//                     res   = inter;
+//                     inter = (opa << 1) * opb;
+//                 end
+
+//                 default: begin
+//                     res   = 0;
+//                     cout  = 0;
+//                     oflow = 0;
+//                     g     = 0;
+//                     e     = 0;
+//                     l     = 0;
+//                     err   = 1;
+//                 end
+
+//             endcase
+
+//         end
+//         else begin
+
+//             case (cmd)
+
+//                 4'b0000:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (opa & opb));
+
+//                 4'b0001:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (~(opa & opb)));
+
+//                 4'b0010:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (opa | opb));
+
+//                 4'b0011:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (~(opa | opb)));
+
+//                 4'b0100:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (opa ^ opb));
+
+//                 4'b0101:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (~(opa ^ opb)));
+
+//                 4'b0110:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (~opa));
+
+//                 4'b0111:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (~opb));
+
+//                 4'b1000:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (opa >> 1));
+
+//                 4'b1001:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (opa << 1));
+
+//                 4'b1010:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (opb >> 1));
+
+//                 4'b1011:
+//                     res = (({{`DW{1'b0}}, {`DW{1'b1}}}) & (opb << 1));
+
+//                 4'b1100: begin
+//                     if (opb[`DW-1:$clog2(`DW)+1] != 0) begin
+//                         res = 0;
+//                         err = 1;
+//                     end
+//                     else begin
+//                         res = (({{`DW{1'b0}}, {`DW{1'b1}}}) &
+//                               ((opa << opb[$clog2(`DW)-1:0]) |
+//                                (opa >> (`DW-opb[$clog2(`DW)-1:0]))));
+//                     end
+//                 end
+
+//                 4'b1101: begin
+//                     if (opb[`DW-1:$clog2(`DW)+1] != 0) begin
+//                         res = 0;
+//                         err = 1;
+//                     end
+//                     else begin
+//                         res = (({{`DW{1'b0}}, {`DW{1'b1}}}) &
+//                               ((opa >> opb[$clog2(`DW)-1:0]) |
+//                                (opa << (`DW-opb[$clog2(`DW)-1:0]))));
+//                     end
+//                 end
+
+//                 default: begin
+//                     res   = 0;
+//                     cout  = 0;
+//                     oflow = 0;
+//                     g     = 0;
+//                     e     = 0;
+//                     l     = 0;
+//                     err   = 1;
+//                 end
+
+//             endcase
+
+//         end
+//     end
+
+// endtask
+
+
+// task clear_flags();
+
+//     res   = 0;
+//     cout  = 0;
+//     oflow = 0;
+//     g     = 0;
+//     e     = 0;
+//     l     = 0;
+//     err   = 0;
+
+// endtask
+
+// bit got_a, got_b;
+// int wait_cnt;
